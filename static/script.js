@@ -11,6 +11,7 @@
     const CHAT_PATH = "/chat";
     const SESSIONS_PATH = "/api/sessions";
     const RISK_PATH = "/riskassessment";
+    const PROBLEM_PATH = "/api/problem/assess";
     const USER_ID = window.AGENTCORE_USER_ID || "default_user";
 
     const SERVER_AGENT_MAP = {
@@ -93,6 +94,12 @@
         riskSubmit: $("#riskSubmit"),
         riskStatus: $("#riskStatus"),
         riskResult: $("#riskResult"),
+        problemView: $("#problemView"),
+        problemForm: $("#problemForm"),
+        problemNumber: $("#problemNumber"),
+        problemSubmit: $("#problemSubmit"),
+        problemStatus: $("#problemStatus"),
+        problemResult: $("#problemResult"),
         dashboardView: $("#dashboardView"),
         dashStats: $("#dashStats"),
         dashEndpoints: $("#dashEndpoints"),
@@ -135,6 +142,7 @@
         sending: false,
         changeSending: false,
         riskSending: false,
+        problemSending: false,
         changeTab: "quality",
         view: "chat",
         dashboardLoading: false,
@@ -275,9 +283,10 @@
     /* ---------------- views ---------------- */
 
     function setView(view) {
-        state.view = view === "change" || view === "monitor" || view === "observe" ? view : "chat";
+        state.view = ["change", "problem", "monitor", "observe"].includes(view) ? view : "chat";
         const isChat = state.view === "chat";
         const isChange = state.view === "change";
+        const isProblem = state.view === "problem";
         const isMonitor = state.view === "monitor";
         const isObserve = state.view === "observe";
 
@@ -285,6 +294,7 @@
         el.composer.hidden = !isChat;
         el.chatRail.hidden = !isChat;
         el.changeView.hidden = !isChange;
+        el.problemView.hidden = !isProblem;
         el.dashboardView.hidden = !isMonitor;
         el.observeView.hidden = !isObserve;
         el.topbarHint.hidden = !isChat;
@@ -306,6 +316,10 @@
             el.activeAgentName.textContent = "CI QA";
             el.activeAgentChip.textContent = "ci_qa";
             setChangeTab(state.changeTab, true);
+        } else if (isProblem) {
+            el.activeAgentName.textContent = "Problem RCA";
+            el.activeAgentChip.textContent = "problem_rca";
+            if (el.problemNumber) el.problemNumber.focus();
         } else if (isMonitor) {
             el.activeAgentName.textContent = "Dashboard";
             el.activeAgentChip.textContent = "monitor";
@@ -1255,6 +1269,54 @@
             updateRuntimeStatus("error");
         } finally {
             setRiskBusy(false);
+        }
+    });
+
+    function setProblemBusy(busy) {
+        state.problemSending = busy;
+        el.problemNumber.disabled = busy;
+        el.problemSubmit.disabled = busy;
+    }
+
+    el.problemForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (state.problemSending) return;
+
+        const problemNumber = el.problemNumber.value.trim();
+        if (!problemNumber) return;
+
+        setProblemBusy(true);
+        el.problemResult.hidden = true;
+        el.problemResult.innerHTML = "";
+        el.problemStatus.hidden = false;
+        el.problemStatus.className = "change-status loading";
+        el.problemStatus.textContent = "Analysing problem " + problemNumber + "…";
+
+        try {
+            const data = await fetchJSON(apiUrl(PROBLEM_PATH), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ problem_number: problemNumber }),
+            });
+
+            el.problemStatus.hidden = true;
+            el.problemResult.hidden = false;
+            el.problemResult.innerHTML =
+                '<div class="change-result-head">' +
+                "<strong>" + escapeHtml(problemNumber) + "</strong>" +
+                "<span>Problem RCA</span>" +
+                "</div>" +
+                '<div class="change-result-body">' +
+                renderMarkdown(data.assessment || data.detail || "(empty response)") +
+                "</div>";
+            updateRuntimeStatus("online");
+        } catch (error) {
+            el.problemStatus.hidden = false;
+            el.problemStatus.className = "change-status error";
+            el.problemStatus.textContent = error.message || "Request failed.";
+            updateRuntimeStatus("error");
+        } finally {
+            setProblemBusy(false);
         }
     });
 

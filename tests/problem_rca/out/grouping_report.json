@@ -1,0 +1,16 @@
+{
+  "incidents": 500,
+  "problems": 50,
+  "distance_threshold": 0.28,
+  "cluster_size_distribution": {
+    "10": 50
+  },
+  "adjusted_rand_score_vs_generator_truth": 1.0,
+  "all_clusters_pure_vs_generator_truth": true,
+  "sample_problem": {
+    "number": "PRB2000001",
+    "short_description": "Database Service: Inconsistent transaction locking order",
+    "linked_incidents": 10,
+    "description": "Problem ticket raised for Database Service. Scope: 10 linked incidents opened between 2026-05-23 12:00:00 and 2026-10-20 12:00:00. Recurring symptoms across the incident set: Service availability is degraded during peak traffic. (3); Monitoring reports repeated service health check failures. (2); Application logs show repeated timeout exceptions. (2); Automated monitoring has detected recurring failures. (2). Business impact reported by the linked incidents: Business reporting is temporarily unavailable. (2); Internal business users experience delays. (2); Customer checkout operations are affected. (2). Common technical context captured by the resolver on these incidents: Inconsistent transaction locking order. Priority mix: P2 (2), P3 (5), P4 (3). State mix: Resolved (4), Closed (3), In Progress (2), On Hold (1); 3 incident(s) remain unresolved. Linked incident numbers: INC1000252, INC1000257, INC1000258, INC1000253, INC1000259, INC1000250, INC1000251, INC1000256, INC1000255, INC1000254. Related change under review: CHG2000001."
+  }
+}

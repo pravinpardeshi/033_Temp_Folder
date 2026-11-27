@@ -9,6 +9,8 @@ from typing import Dict, Optional, Tuple
 from agents.base import BaseAgent
 from agents.change_qa_agent import ChangeQAAgent
 from agents.monitoring_agent import MonitoringAgent
+from agents.problem_rca_agent import ProblemRCAAgent
+from agents.rca_agent import RCAAgent
 from agents.snow_agent import SnowAgent
 
 
@@ -28,6 +30,14 @@ class AgentOrchestrator:
         "monitoring": "monitoring_agent",
         "monitoring_agent": "monitoring_agent",
         "metrics": "monitoring_agent",
+        "rca": "rca_agent",
+        "root_cause": "rca_agent",
+        "rootcause": "rca_agent",
+        "rca_agent": "rca_agent",
+        "problem": "problem_rca_agent",
+        "problem_rca": "problem_rca_agent",
+        "prb": "problem_rca_agent",
+        "problem_rca_agent": "problem_rca_agent",
     }
 
     def __init__(self) -> None:
@@ -51,6 +61,18 @@ class AgentOrchestrator:
             "monitoring_agent",
             MonitoringAgent(),
             "Application health, token usage, and API endpoint response times.",
+        )
+        self.register(
+            "rca_agent",
+            RCAAgent(),
+            "Semi-autonomous root cause analysis for a new incident against "
+            "closed-incident history.",
+        )
+        self.register(
+            "problem_rca_agent",
+            ProblemRCAAgent(),
+            "Root cause analysis for a ServiceNOW problem ticket across its "
+            "linked incident set.",
         )
 
     def register(

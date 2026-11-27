@@ -69,10 +69,16 @@ class Settings(BaseSettings):
     # Tables the UI may select for the SNOW agent (comma-separated).
     SNOW_TABLE_OPTIONS: str = "snow_embeddings_table,XYZ123"
 
-    # RCA Agent (v2)
+    # RCA Agent (v2) - semi-autonomous: bounded tool loop after seed retrieval
     RCA_TABLE_NAME: str = ""
     RCA_TOP_K: int = 8
     RCA_MAX_TOKENS: int = 1500
+    # Model used for the tool loop. Blank falls back to LLM_MODEL_ID.
+    RCA_MODEL_ID: str = ""
+    # Hard ceilings that keep the agent bounded and predictable.
+    RCA_MAX_STEPS: int = 5
+    RCA_MAX_TOOL_CALLS: int = 8
+    RCA_EVIDENCE_MAX_CHARS: int = 1200
 
     # Change quality assessment agent
     CHANGE_TABLE_NAME: str = ""
@@ -83,6 +89,35 @@ class Settings(BaseSettings):
     RISK_ASSESSMENT_URL: str = ""
     RISK_ASSESSMENT_TOKEN: str = ""
     RISK_ASSESSMENT_TIMEOUT: float = 20.0
+
+    # ServiceNOW Table API (read-only) for problem-ticket RCA
+    # Instance URL, e.g. https://mycompany.service-now.com
+    SNOW_INSTANCE_URL: str = ""
+    # OAuth bearer token, or Basic auth via username/password
+    SNOW_TOKEN: str = ""
+    SNOW_USERNAME: str = ""
+    SNOW_PASSWORD: str = ""
+    SNOW_TIMEOUT: float = 20.0
+    SNOW_PROBLEM_TABLE: str = "problem"
+    SNOW_INCIDENT_TABLE: str = "incident"
+    # Incident field that references the problem record
+    SNOW_PROBLEM_INCIDENT_FIELD: str = "problem_id"
+    SNOW_PROBLEM_FIELDS: str = (
+        "sys_id,number,short_description,description,state,priority,cmdb_ci,"
+        "category,opened_at,resolved_at,close_notes,known_error"
+    )
+    SNOW_INCIDENT_FIELDS: str = (
+        "sys_id,number,short_description,description,state,priority,cmdb_ci,"
+        "category,opened_at,closed_at,close_code,close_notes"
+    )
+    SNOW_INCIDENT_LIMIT: int = 200
+
+    # Problem RCA agent (aggregates a problem's linked incidents)
+    PROBLEM_RCA_MAX_TOKENS: int = 2000
+    PROBLEM_RCA_MAX_STEPS: int = 4
+    PROBLEM_RCA_MAX_TOOL_CALLS: int = 6
+    PROBLEM_RCA_SAMPLE_INCIDENTS: int = 20
+    PROBLEM_RCA_EVIDENCE_MAX_CHARS: int = 1200
 
     # Intent router (only used when more than one agent is configured)
     AGENT_ROUTER_MODEL_ID: str = ""

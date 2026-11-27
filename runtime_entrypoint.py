@@ -157,6 +157,35 @@ async def assess_change(request: Request) -> JSONResponse:
     return JSONResponse({ "change_number": change_number, "assessment": assessment, })
 
 
+async def assess_problem(request: Request) -> JSONResponse:
+    """UI-facing problem-ticket RCA endpoint.
+
+    Accepts a ServiceNOW problem number; the problem record and its linked
+    incidents are fetched server-side from the ServiceNOW Table API.
+    """
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"detail": "Invalid JSON body."}, status_code=400)
+
+    problem_number = payload.get("problem_number") or payload.get("problem")
+    problem_number = str(problem_number or "").strip()
+
+    if not problem_number:
+        return JSONResponse({"detail": "Missing 'problem_number'."}, status_code=400)
+
+    session_id = payload.get("session_id") or str(uuid.uuid4())
+
+    try:
+        assessment = await _run_agent(
+            problem_number, session_id, agent_key="problem_rca"
+        )
+    except Exception as e:
+        return JSONResponse({"detail": str(e)}, status_code=500)
+
+    return JSONResponse({"problem_number": problem_number, "assessment": assessment})
+
+
 def _post_risk_assessment(
     url: str,
     payload: dict,
@@ -370,6 +399,7 @@ app.router.routes.extend([
     Route("/api/sessions/{session_id}", rename_session, methods=["PATCH"]),
     Route("/api/sessions/{session_id}", delete_session, methods=["DELETE"]),
     Route("/api/change/assess", assess_change, methods=["POST"]),
+    Route("/api/problem/assess", assess_problem, methods=["POST"]),
     Route("/riskassessment", risk_assessment, methods=["POST"]),
     Route("/api/tables", tables, methods=["GET"]),
     Route("/health", monitoring.health, methods=["GET"]),

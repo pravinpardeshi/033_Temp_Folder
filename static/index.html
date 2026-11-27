@@ -66,6 +66,13 @@
                         <small>Change quality assessment</small>
                     </span>
                 </button>
+                <button class="agent-item" data-tool="problem" type="button" title="Problem RCA — Root cause analysis for a ServiceNOW problem ticket">
+                    <span class="agent-icon rca">P</span>
+                    <span class="agent-copy">
+                        <strong>Problem RCA</strong>
+                        <small>ServiceNOW problem ticket</small>
+                    </span>
+                </button>
                 <button class="agent-item" data-tool="monitor" type="button" title="Dashboard — Application health and performance">
                     <span class="agent-icon monitor">M</span>
                     <span class="agent-copy">
@@ -186,6 +193,28 @@
 
                         <p class="change-status" id="riskStatus" hidden></p>
                         <div class="change-result" id="riskResult" hidden></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="change-view" id="problemView" hidden aria-live="polite">
+                <div class="change-card">
+                    <span class="hero-pill">Problem RCA</span>
+                    <h1>Problem ticket root cause analysis</h1>
+                    <p class="change-sub">Enter a ServiceNOW Problem Number. The problem record and its linked incidents are retrieved from ServiceNOW.</p>
+
+                    <div class="change-panel" role="tabpanel">
+                        <form class="change-form" id="problemForm" autocomplete="off">
+                            <label for="problemNumber">Problem Number</label>
+                            <div class="change-row">
+                                <input id="problemNumber" name="problem_number" type="text" placeholder="PRB0040001" maxlength="64" autocomplete="off" spellcheck="false" required>
+                                <button id="problemSubmit" type="submit">Run problem RCA</button>
+                            </div>
+                            <p class="change-hint">Example: PRB0040001</p>
+                        </form>
+
+                        <p class="change-status" id="problemStatus" hidden></p>
+                        <div class="change-result" id="problemResult" hidden></div>
                     </div>
                 </div>
             </section>
