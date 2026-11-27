@@ -147,6 +147,3 @@ For a **custom, high-stakes agentic ITSM solution performing triage, RCA, and so
 
 **Recommendation:** Keep AgentCore as the reasoning and execution core; optionally expose it through Copilot Studio/Teams for user reach. Validate any Copilot Studio-specific claims against current Microsoft documentation before finalizing, as both platforms evolve rapidly.
 
----
-
-*Document prepared for architecture evaluation. Ratings are qualitative and should be validated against current platform documentation and a proof-of-concept on your actual ServiceNow/Jira workflows.*
